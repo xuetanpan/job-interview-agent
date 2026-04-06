@@ -331,7 +331,7 @@ if "profile" not in st.session_state or reload:
 
 
 # ── Tabs ──────────────────────────────────────────────────────────────────────
-tab_chat, tab_interview = st.tabs(["💬 Career Chat", "🎤 Mock Interview"])
+tab_chat, tab_interview = st.tabs(["💬 Job Application Assistant", "🎤 Mock Interview"])
 
 
 # ── Tab 1: Career Chat ────────────────────────────────────────────────────────
@@ -340,7 +340,7 @@ with tab_chat:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
 
-    if prompt := st.chat_input("Ask an interview or job hunting question..."):
+    if prompt := st.chat_input("Ask an interview or selection criteria question..."):
         st.session_state.chat_messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
@@ -358,16 +358,22 @@ with tab_interview:
     with st.expander("📋 Job Details", expanded="interview_questions" not in st.session_state):
         col1, col2 = st.columns(2)
         with col1:
-            job_title = st.text_input("Job Title", key="job_title")
+            job_title = st.text_input("Job Title", key="job_title",
+                                      value=st.session_state.get("saved_job_title", ""))
         with col2:
-            company = st.text_input("Company", key="company")
+            company = st.text_input("Company", key="company",
+                                    value=st.session_state.get("saved_company", ""))
         jd = st.text_area("Job Description", height=180, key="jd",
+                          value=st.session_state.get("saved_jd", ""),
                           placeholder="Paste the full job description here...")
 
         if st.button("🎯 Generate Interview Questions", type="primary"):
             if not job_title or not company or not jd:
                 st.error("Please fill in Job Title, Company, and Job Description.")
             else:
+                st.session_state["saved_job_title"] = job_title
+                st.session_state["saved_company"] = company
+                st.session_state["saved_jd"] = jd
                 with st.spinner("Generating tailored questions..."):
                     questions = generate_interview_questions(
                         job_title, company, jd
