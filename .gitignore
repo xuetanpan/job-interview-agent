@@ -1,0 +1,10 @@
+# Saved credentials — never commit this
+config.json
+
+# Excel data file — keep your personal data off GitHub
+*.xlsx
+
+# Python / environment
+__pycache__/
+*.py[cod]
+.env
