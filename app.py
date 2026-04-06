@@ -1,6 +1,5 @@
 import os
 import re
-import json
 import requests
 import pandas as pd
 import streamlit as st
@@ -8,21 +7,6 @@ import speech_recognition as sr
 from io import BytesIO
 from google import genai
 from google.genai import types
-
-CONFIG_FILE = os.path.join(os.path.dirname(__file__), "config.json")
-
-
-# ── Config persistence ────────────────────────────────────────────────────────
-def load_config() -> dict:
-    if os.path.exists(CONFIG_FILE):
-        with open(CONFIG_FILE) as f:
-            return json.load(f)
-    return {"data_source": "", "api_key": ""}
-
-
-def save_config(data_source: str, api_key: str):
-    with open(CONFIG_FILE, "w") as f:
-        json.dump({"data_source": data_source, "api_key": api_key}, f)
 
 
 # ── Data loading ──────────────────────────────────────────────────────────────
@@ -305,26 +289,27 @@ st.title("💼 Job Interview Agent")
 st.caption("Powered by Gemini 2.5 Flash Lite")
 
 # ── Sidebar ───────────────────────────────────────────────────────────────────
-_config = load_config()
-
 with st.sidebar:
     st.header("⚙️ Configuration")
 
     data_source = st.text_input(
         "Google Sheet URL or local file path",
-        value=_config.get("data_source", ""),
+        value=st.session_state.get("data_source", ""),
         help="Paste your Google Sheets URL (shared as 'anyone with the link can view'), or a local file path.",
     )
 
     api_key = st.text_input(
         "Gemini API Key",
         type="password",
-        value=_config.get("api_key", "") or os.environ.get("GEMINI_API_KEY", ""),
+        value=st.session_state.get("api_key", "") or os.environ.get("GEMINI_API_KEY", ""),
         help="Get your key at aistudio.google.com",
     )
 
-    if data_source or api_key:
-        save_config(data_source, api_key)
+    # Persist within this browser session only
+    if data_source:
+        st.session_state["data_source"] = data_source
+    if api_key:
+        st.session_state["api_key"] = api_key
 
     reload = st.button("🔄 Reload profile & reset chat")
 
